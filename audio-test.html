@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>移动音频测试</title>
+    <title>Mobile Audio Test</title>
     <style>
         * {
             margin: 0;
@@ -149,23 +149,23 @@
 
 <body>
     <div class="container">
-        <h1>🔊 移动音频测试</h1>
-        <p class="subtitle">测试Web Audio API在移动设备上的兼容性</p>
+        <h1>🔊 Mobile Audio Test</h1>
+        <p class="subtitle">Test Web Audio API compatibility on mobile devices</p>
 
-        <button class="test-button" id="testBtn">🎵 点击测试声音</button>
+        <button class="test-button" id="testBtn">🎵 Tap to Test Sound</button>
 
         <div class="status" id="status"></div>
 
         <div class="log" id="log"></div>
 
         <div class="instructions">
-            <strong>📱 测试说明：</strong>
+            <strong>📱 Test instructions:</strong>
             <ol>
-                <li>确保设备没有静音</li>
-                <li>音量调到合适大小</li>
-                <li>点击上方按钮</li>
-                <li>应该听到"嘭"的打击声</li>
-                <li>查看下方日志了解详情</li>
+                <li>Make sure the device is not muted</li>
+                <li>Set the volume to a comfortable level</li>
+                <li>Tap the button above</li>
+                <li>You should hear a punch sound</li>
+                <li>Check the logs below for details</li>
             </ol>
         </div>
     </div>
@@ -193,27 +193,27 @@
 
         async function playTestSound() {
             if (!audioCtx) {
-                addLog('AudioContext未初始化', 'error');
-                showStatus('❌ 音频系统未初始化', 'error');
+                addLog('AudioContext is not initialized', 'error');
+                showStatus('❌ Audio system is not initialized', 'error');
                 return;
             }
 
-            // 恢复AudioContext（如果需要）
+            // Resume AudioContext if needed
             if (audioCtx.state !== 'running') {
                 try {
                     await audioCtx.resume();
-                    addLog(`AudioContext已恢复: ${audioCtx.state}`, 'success');
+                    addLog(`AudioContext resumed: ${audioCtx.state}`, 'success');
                 } catch (err) {
-                    addLog(`恢复失败: ${err.message}`, 'error');
-                    showStatus('❌ 无法恢复音频', 'error');
+                    addLog(`Resume failed: ${err.message}`, 'error');
+                    showStatus('❌ Unable to resume audio', 'error');
                     return;
                 }
             }
 
             try {
-                addLog(`准备播放声音，状态: ${audioCtx.state}`, 'info');
+                addLog(`Preparing to play sound, state: ${audioCtx.state}`, 'info');
 
-                // 创建打击声音
+                // Create the punch sound
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
 
@@ -230,7 +230,7 @@
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.2);
 
-                // 高频冲击音
+                // High-frequency impact sound
                 const osc2 = audioCtx.createOscillator();
                 const gain2 = audioCtx.createGain();
                 osc2.type = 'sine';
@@ -242,57 +242,57 @@
                 osc2.start();
                 osc2.stop(audioCtx.currentTime + 0.05);
 
-                addLog('✅ 声音播放成功！', 'success');
-                showStatus('✅ 声音播放成功！', 'success');
+                addLog('✅ Sound played successfully!', 'success');
+                showStatus('✅ Sound played successfully!', 'success');
 
-                // 更新按钮
-                testBtn.textContent = '✅ 播放成功！';
+                // Update the button
+                testBtn.textContent = '✅ Playback successful!';
                 setTimeout(() => {
-                    testBtn.textContent = '🎵 点击测试声音';
+                    testBtn.textContent = '🎵 Tap to Test Sound';
                 }, 1500);
 
             } catch (err) {
-                addLog(`播放失败: ${err.message}`, 'error');
-                showStatus(`❌ 播放失败: ${err.message}`, 'error');
+                addLog(`Playback failed: ${err.message}`, 'error');
+                showStatus(`❌ Playback failed: ${err.message}`, 'error');
             }
         }
 
-        // 测试按钮点击事件
+        // Test button click handler
         testBtn.addEventListener('click', function () {
-            addLog('=== 开始音频测试 ===', 'info');
+            addLog('=== Starting audio test ===', 'info');
 
-            // CRITICAL: 在同步事件处理器中创建AudioContext（iOS要求）
+            // CRITICAL: Create AudioContext in a synchronous event handler (required on iOS)
             if (!audioCtx) {
                 try {
                     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    addLog(`AudioContext已创建: ${audioCtx.state}`, 'success');
-                    addLog(`浏览器: ${navigator.userAgent}`, 'info');
-                    addLog(`平台: ${navigator.platform}`, 'info');
+                    addLog(`AudioContext created: ${audioCtx.state}`, 'success');
+                    addLog(`Browser: ${navigator.userAgent}`, 'info');
+                    addLog(`Platform: ${navigator.platform}`, 'info');
                 } catch (err) {
-                    addLog(`创建AudioContext失败: ${err.message}`, 'error');
-                    showStatus(`❌ 创建失败: ${err.message}`, 'error');
+                    addLog(`Failed to create AudioContext: ${err.message}`, 'error');
+                    showStatus(`❌ Creation failed: ${err.message}`, 'error');
                     return;
                 }
             }
 
-            // 立即尝试恢复（同步）
+            // Immediately attempt to resume (synchronously)
             if (audioCtx.state === 'suspended') {
                 audioCtx.resume().then(() => {
-                    addLog(`AudioContext已恢复: ${audioCtx.state}`, 'success');
+                    addLog(`AudioContext resumed: ${audioCtx.state}`, 'success');
                     playTestSound();
                 }).catch(err => {
-                    addLog(`恢复失败: ${err.message}`, 'error');
-                    showStatus(`❌ 恢复失败: ${err.message}`, 'error');
+                    addLog(`Resume failed: ${err.message}`, 'error');
+                    showStatus(`❌ Resume failed: ${err.message}`, 'error');
                 });
             } else {
-                addLog(`AudioContext状态: ${audioCtx.state}`, 'success');
+                addLog(`AudioContext state: ${audioCtx.state}`, 'success');
                 playTestSound();
             }
         });
 
-        // 页面加载时的初始日志
-        addLog('页面已加载，等待用户交互...', 'info');
-        addLog('点击上方按钮开始测试', 'info');
+        // Initial logs on page load
+        addLog('Page loaded, waiting for user interaction...', 'info');
+        addLog('Tap the button above to start the test', 'info');
     </script>
 </body>
 

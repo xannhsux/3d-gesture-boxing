@@ -1,87 +1,86 @@
-# 移动设备音频测试指南
+# Mobile Audio Testing Guide
 
-## 问题描述
-在手机和iPad上，"Test Sound"按钮点击后没有声音。
+## Problem
 
-## 已修复的问题
-修复了iOS/Safari的Web Audio API限制：
-1. **同步初始化**: AudioContext必须在同步的用户事件处理器中创建
-2. **主动恢复**: 每次用户交互时都会恢复AudioContext
-3. **详细日志**: 添加了详细的console日志以便调试
+On phones and iPads, tapping the "Test Sound" button produces no sound.
 
-## 测试步骤
+## Implemented Fixes
 
-### 在手机/iPad上测试
+The audio handling addresses iOS/Safari Web Audio API restrictions:
 
-1. **打开Safari浏览器**（在iOS设备上）或Chrome（在Android设备上）
+1. **Synchronous initialization**: Create AudioContext directly in a synchronous user event handler.
+2. **Active resumption**: Resume AudioContext on user interactions.
+3. **Detailed logging**: Log audio state and errors to the console for debugging.
 
-2. **访问网站**: https://xannhsux.github.io/target/
+## Test Steps
 
-3. **打开开发者工具**（可选，用于查看日志）:
-   - iOS Safari: 连接到Mac，使用Safari的开发菜单
-   - Android Chrome: 使用`chrome://inspect`远程调试
+### Testing on a Phone or iPad
 
-4. **点击"Test Sound"按钮**:
-   - 按钮应该显示"🔊 Test Sound"
-   - 点击后应该听到声音
-   - 按钮文字应该暂时变为"✅ Audio Ready!"（如果成功）或"❌ Audio Failed"（如果失败）
+1. Open Safari on iOS or Chrome on Android.
+2. Visit the deployed game URL.
+3. Optionally connect developer tools to inspect logs:
+   - iOS Safari: Connect to a Mac and use Safari's Develop menu.
+   - Android Chrome: Use `chrome://inspect` for remote debugging.
+4. If the page provides a **Test Sound** button, tap it:
+   - The button should display "Test Sound".
+   - You should hear a sound after tapping it.
+   - The button should temporarily display "Audio Ready!" on success or "Audio Failed" on failure.
+5. Check the console for messages such as:
 
-5. **查看控制台日志**（如果连接了开发者工具）:
-   ```
-   🔊 Audio test button clicked
-   🔊 AudioContext created in click handler, state: running
-   🔊 Audio context resumed, state: running
-   🎵 Playing punch sound, AudioContext state: running
-   ✅ Punch sound oscillators created and started
-   ```
+```text
+Audio test button clicked
+AudioContext created in click handler, state: running
+Audio context resumed, state: running
+Playing punch sound, AudioContext state: running
+Punch sound oscillators created and started
+```
 
-### 预期行为
+The standalone `audio-test.html` page also provides an audio test button and on-screen logs. Its button displays "Playback successful!" after playback.
 
-- ✅ **成功**: 听到打击声音（低频到高频的声音效果）
-- ✅ **按钮反馈**: 按钮文字变为"✅ Audio Ready!"
-- ✅ **控制台**: 显示"running"状态
+### Expected Behavior
 
-### 如果还是没有声音
+- A punch sound plays.
+- The button provides success feedback.
+- The console reports an AudioContext state of `running`.
 
-1. **检查静音开关**: 确保设备没有静音
-2. **检查音量**: 确保音量足够大
-3. **检查浏览器权限**: 某些浏览器可能需要明确授权音频播放
-4. **尝试其他交互**: 点击画布或按空格键（桌面）来激活音频
-5. **查看控制台错误**: 检查是否有JavaScript错误
+### If There Is Still No Sound
 
-## 技术细节
+1. Check that the device is not muted.
+2. Increase the volume to an audible level.
+3. Check whether the browser requires permission for audio playback.
+4. Tap the game canvas or press Space on desktop to activate audio.
+5. Check the console for JavaScript errors.
 
-### iOS/Safari的限制
-- AudioContext必须在**同步**的用户事件处理器中创建
-- 不能在`async`函数或Promise回调中创建
-- 必须在用户交互（如click、touchstart）的**直接**处理器中
+## Technical Details
 
-### 我们的解决方案
+### iOS/Safari Audio Initialization
+
+Initialize AudioContext directly in the user interaction handler, before awaiting asynchronous work. The implementation uses this pattern to unlock audio on mobile browsers.
+
 ```javascript
-// ✅ 正确 - 同步创建
+// Create the context synchronously in the click handler.
 audioTestBtn.addEventListener('click', function() {
     if (!audioCtx) {
-        audioCtx = new AudioContext();  // 同步创建
+        audioCtx = new AudioContext();
     }
-    audioCtx.resume();  // 同步调用
+    audioCtx.resume();
 });
 
-// ❌ 错误 - 异步创建
+// Avoid delaying context creation until after asynchronous work.
 audioTestBtn.addEventListener('click', async () => {
     await someAsyncFunction();
-    audioCtx = new AudioContext();  // 太晚了！
+    audioCtx = new AudioContext(); // May miss the user activation window.
 });
 ```
 
-## 部署更新
+## Deploying Updates
 
-修改后需要推送到GitHub才能在网站上生效：
+From the project directory, commit and push the changes to update the hosted site:
 
 ```bash
-cd /Users/annann/Desktop/target2
 git add game.js
 git commit -m "Fix mobile audio: synchronous AudioContext initialization"
 git push
 ```
 
-等待几分钟让GitHub Pages重新部署，然后再次测试。
+Wait for GitHub Pages to finish deploying, then test again.

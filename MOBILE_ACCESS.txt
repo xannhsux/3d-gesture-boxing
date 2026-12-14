@@ -17,8 +17,8 @@
 ║     • Desktop / Laptop                                  ║
 ║                                                          ║
 ║  📐 AUTO-ADAPTS TO:                                      ║
-║     • Portrait Mode (竖屏) ✓                            ║
-║     • Landscape Mode (横屏) ✓                           ║
+║     • Portrait Mode (vertical) ✓                            ║
+║     • Landscape Mode (horizontal) ✓                           ║
 ║     • Any Screen Size ✓                                 ║
 ║                                                          ║
 ╠══════════════════════════════════════════════════════════╣

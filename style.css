@@ -42,7 +42,7 @@ body {
     transform: scaleX(-1);
     background: rgba(0, 0, 0, 0.5);
     opacity: 0.3;
-    /* 降低视频透明度，让调试画布更清晰 */
+    /* Reduce video opacity to make the debug canvas clearer */
 }
 
 #debug-canvas {
